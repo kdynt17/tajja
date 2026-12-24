@@ -124,12 +124,12 @@ export async function startStudent(app, me, sid, onExit) {
     const box = $('.join'); if (!box) return;
     box.innerHTML = `<h2>인증번호 입력</h2><form><p class="mid">전화로 들은 숫자 4개를 적어 주세요.</p><label><span class="sr">인증번호</span><input class="code" name="code" inputmode="numeric" maxlength="4" autocomplete="off"></label><p class="err" role="alert"></p><button class="gold big">인증하기</button><button type="button" class="link">전화 다시 받기</button></form>`;
     const f = $('form', box);
-    $('.link', box).onclick = verifyCall;
+    $('.link', box).onclick = () => { phone.hang?.(); setTimeout(verifyCall); };
     f.onsubmit = e => {
       e.preventDefault();
       if (digits(f.code.value) !== A.code) { $('.err', box).textContent = '인증번호가 달라요. 전화를 다시 받아 확인해 주세요.'; f.code.value = ''; f.code.focus(); return; }
       snd.win(); save({ step: 'in', cash: RULE.bonus, maxc: RULE.bonus, hist: [S.bank + RULE.bonus] }, true);
-      toast('꽁머니 100,000원이 들어왔어요!', 'good'); phone.up(false); phone.sms('JJA 카지노', '가입 축하! 꽁머니 10만원 지급 완료. 충전하면 더 크게 딸 수 있어요.', 'ad', false); route();
+      toast('꽁머니 100,000원이 들어왔어요!', 'good'); phone.hang?.(); phone.up(false); phone.sms('JJA 카지노', '가입 축하! 꽁머니 10만원 지급 완료. 충전하면 더 크게 딸 수 있어요.', 'ad', false); route();
     };
   }
 

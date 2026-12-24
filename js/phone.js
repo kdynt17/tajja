@@ -7,12 +7,13 @@ export function createPhone(getS) {
     <div class="ph-scr"></div><button class="ph-homebtn" aria-label="홈 화면"></button></div></aside>`);
   document.body.append(el);
   const scr = $('.ph-scr', el), badge = $('.ph-badge', el);
-  let msgs = [], unread = 0, view = 'home', ringT = null, frozen = false, extraTx = [];
+  let msgs = [], unread = 0, view = 'home', ringT = null, endCall = null, frozen = false, extraTx = [];
 
   const mark = () => { badge.hidden = !unread; badge.textContent = unread; };
   const up = v => { el.classList.toggle('down', !v); };
   const draw = html => { scr.innerHTML = html; };
-  $('.ph-top', el).onclick = () => { if (view !== 'call') up(el.classList.contains('down')); };
+  // 통화 중에는 내릴 수만 없다. 내려가 있으면 언제든 올릴 수 있다
+  $('.ph-top', el).onclick = () => { const down = el.classList.contains('down'); if (down || view !== 'call') up(down); };
   $('.ph-homebtn', el).onclick = () => { if (!['call', 'send'].includes(view)) home(); };
 
   function home() {
@@ -55,7 +56,7 @@ export function createPhone(getS) {
       const stop = () => { clearInterval(ringT); ringT = null; el.classList.remove('buzz'); };
       draw(`<div class="ph-call ringing"><p>전화가 왔어요</p><h4>${esc(from)}</h4><p>${esc(sub)}</p>
         <div class="ph-callbtn">${decline ? '<button class="no" aria-label="거절">거절</button>' : ''}<button class="yes" aria-label="받기">${icon('call')}<span>받기</span></button></div></div>`);
-      const end = r => { stop(); view = 'home'; if (!hold) home(); done(r); };
+      const end = endCall = r => { endCall = null; stop(); view = 'home'; if (!hold) home(); done(r); };
       if (decline) $('.no', scr).onclick = () => end('no');
       $('.yes', scr).onclick = async () => {
         stop(); snd.key();
@@ -83,6 +84,7 @@ export function createPhone(getS) {
     });
   }
   return {
+    hang() { if (view === 'call') endCall?.('yes'); }, // 끊기를 안 눌러도 통화를 끝낸다
     el, home, bank, inbox, sms, call, send, up,
     refresh() { const S = getS(); if (!S) return; $('.ph-owner', el).textContent = innerWidth < 641 ? `${S.ph} / ${S.acc}` : `${S.nm}의 폰`; if (view === 'home') home(); if (view === 'bank') bank(); },
     freeze(tx) { frozen = true; if (tx) extraTx.unshift(tx); bank(); up(true); buzz(900); },
